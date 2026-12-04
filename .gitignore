@@ -1,0 +1,27 @@
+# Environment & secrets
+.env
+.env.local
+
+# Maven / Java
+backend/target/
+*.war
+*.jar
+*.class
+hs_err_pid*
+
+# Node / React / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Packaged frontend assets inside WAR
+backend/src/main/webapp/assets/
+backend/src/main/webapp/index.html
+backend/src/main/webapp/vite.svg
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

@@ -7,6 +7,7 @@ import java.time.Instant;
  */
 public class User {
     private long id;
+    private String username;
     private String fullName;
     private String email;
     private transient String passwordHash;
@@ -24,6 +25,14 @@ public class User {
 
     public void setId(long id) {
         this.id = id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public String getFullName() {

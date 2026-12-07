@@ -51,6 +51,15 @@ public class TransactionService {
         }
     }
 
+    public BorrowTransaction getTransaction(long id) {
+        try {
+            return transactionDao.findById(id)
+                    .orElseThrow(() -> new AppException(404, "Transaction not found"));
+        } catch (SQLException ex) {
+            throw new AppException(500, "Failed to load transaction");
+        }
+    }
+
     public BorrowTransaction issueBook(long bookId, long memberId, long adminId, LocalDate issueDate, LocalDate dueDate, String remarks) {
         LocalDate safeIssue = issueDate != null ? issueDate : LocalDate.now();
         LocalDate safeDue = dueDate != null ? dueDate : safeIssue.plusDays(14);

@@ -25,7 +25,7 @@ public class AuthServlet extends HttpServlet {
     private final AuthService authService = new AuthService();
 
     private static class LoginRequest {
-        String email;
+        String username;
         String password;
     }
 
@@ -78,7 +78,7 @@ public class AuthServlet extends HttpServlet {
 
     private void handleLogin(HttpServletRequest req, HttpServletResponse resp, String expectedRole) throws IOException {
         LoginRequest body = JsonUtil.readBody(req, LoginRequest.class);
-        User user = authService.login(body.email, body.password, expectedRole);
+        User user = authService.login(body.username, body.password, expectedRole);
 
         HttpSession session = req.getSession(true);
         req.changeSessionId(); // Prevent session fixation
@@ -103,6 +103,7 @@ public class AuthServlet extends HttpServlet {
     private Map<String, Object> buildAuthPayload(User user, String csrfToken) {
         Map<String, Object> userMap = new LinkedHashMap<>();
         userMap.put("id", user.getId());
+        userMap.put("username", user.getUsername());
         userMap.put("fullName", user.getFullName());
         userMap.put("email", user.getEmail());
         userMap.put("role", user.getRole());

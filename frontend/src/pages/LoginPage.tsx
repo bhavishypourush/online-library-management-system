@@ -1,5 +1,5 @@
-import { FormEvent, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { FormEvent, useEffect, useState } from 'react';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../api/client';
 import { Role } from '../types';
@@ -8,33 +8,38 @@ export function LoginPage({ role }: { role: Role }) {
   const { user, loginAdmin, loginMember } = useAuth();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const isAdmin = role === 'ADMIN';
+  const [username, setUsername] = useState(isAdmin ? 'admin' : 'member');
+  const [password, setPassword] = useState('@123');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (user) {
-    return <Navigate to={user.role === 'ADMIN' ? '/admin/dashboard' : '/member/dashboard'} replace />;
-  }
+  useEffect(() => {
+    setUsername(isAdmin ? 'admin' : 'member');
+    setPassword('@123');
+    setError(null);
+  }, [isAdmin]);
 
-  const isAdmin = role === 'ADMIN';
+  if (user) {
+    return <Navigate to={user.role === 'ADMIN' ? '/admin/books' : '/member/catalog'} replace />;
+  }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    if (!email.trim() || !password) {
-      setError('Email and password are required.');
+    if (!username.trim() || !password) {
+      setError('Username and password are required.');
       return;
     }
 
     setSubmitting(true);
     try {
       const loggedIn = isAdmin
-        ? await loginAdmin(email.trim(), password)
-        : await loginMember(email.trim(), password);
-      navigate(loggedIn.role === 'ADMIN' ? '/admin/dashboard' : '/member/dashboard', { replace: true });
+        ? await loginAdmin(username.trim(), password)
+        : await loginMember(username.trim(), password);
+      navigate(loggedIn.role === 'ADMIN' ? '/admin/books' : '/member/catalog', { replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Unable to sign in. Please try again.');
     } finally {
@@ -43,74 +48,92 @@ export function LoginPage({ role }: { role: Role }) {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <div style={{ marginBottom: '1.25rem' }}>
-          <Link to="/" style={{ fontSize: '0.85rem', color: '#1d4ed8', textDecoration: 'none' }}>
-            ← Back to portal selection
-          </Link>
-          <h1 style={{ fontSize: '1.35rem', marginTop: '0.6rem', marginBottom: '0.25rem' }}>
-            {isAdmin ? 'Administrator Sign In' : 'Member Sign In'}
-          </h1>
-          <p style={{ color: '#64748b', fontSize: '0.88rem', margin: 0 }}>
-            {isAdmin
-              ? 'Sign in with your library administrator account.'
-              : 'Sign in with your registered student or faculty email.'}
-          </p>
-        </div>
+    <div className="login-split">
+      <section className="login-brand-panel">
+        <div className="login-eyebrow">LIBRARY</div>
+        <h1 className="login-brand-title">Library Management System</h1>
+        <p className="login-brand-desc">
+          Manage books, members, borrowing, and returns in one organized university library workspace.
+        </p>
+        <div className="login-tagline">Secure • Simple • Organized</div>
+      </section>
 
-        {error && <div className="error-banner" role="alert">{error}</div>}
-
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="field">
-            <label htmlFor="email">Email Address</label>
-            <input
-              id="email"
-              type="email"
-              className="input"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={isAdmin ? 'admin@library.edu' : 'student@college.edu'}
-              autoComplete="email"
-              required
-            />
+      <section className="login-form-panel">
+        <div className="login-card">
+          <div className="portal-switch">
+            <button
+              type="button"
+              className={`btn ${isAdmin ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => navigate('/login/admin')}
+            >
+              Librarian Portal
+            </button>
+            <button
+              type="button"
+              className={`btn ${!isAdmin ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => navigate('/login/member')}
+            >
+              Member Portal
+            </button>
           </div>
 
-          <div className="field">
-            <label htmlFor="password">Password</label>
-            <div className="password-wrap">
+          <h2 style={{ fontSize: '1.35rem', marginBottom: '0.25rem' }}>Welcome back</h2>
+          <p style={{ color: '#64748b', fontSize: '0.88rem', marginBottom: '1.15rem' }}>
+            {isAdmin
+              ? 'Sign in to continue to the Librarian dashboard'
+              : 'Sign in to continue to the Member dashboard'}
+          </p>
+
+          {error && <div className="error-banner" role="alert">{error}</div>}
+
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="field">
+              <label htmlFor="username">Username</label>
               <input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
+                id="username"
+                type="text"
                 className="input"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                autoComplete="username"
                 required
               />
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => setShowPassword((v) => !v)}
-              >
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
             </div>
+
+            <div className="field">
+              <label htmlFor="password">Password</label>
+              <div className="password-wrap">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  className="input"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setShowPassword((v) => !v)}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" className="btn btn-primary btn-full" disabled={submitting}>
+              {submitting ? 'Signing in...' : 'Sign In'}
+            </button>
+          </form>
+
+          <div className="demo-box">
+            <div className="demo-box-title">Demo Login Credentials</div>
+            <div><strong>Librarian:</strong> Username: <code>admin</code> &nbsp;|&nbsp; Password: <code>@123</code></div>
+            <div style={{ marginTop: '0.25rem' }}><strong>Member:</strong> Username: <code>member</code> &nbsp;|&nbsp; Password: <code>@123</code></div>
           </div>
-
-          <button type="submit" className="btn btn-primary btn-full" disabled={submitting} style={{ marginTop: '0.5rem' }}>
-            {submitting ? 'Signing in...' : 'Sign In'}
-          </button>
-        </form>
-
-        <div style={{ marginTop: '1.25rem', textAlign: 'center', fontSize: '0.85rem', color: '#64748b' }}>
-          {isAdmin ? (
-            <>Not an administrator? <Link to="/login/member">Member Sign In</Link></>
-          ) : (
-            <>Library staff? <Link to="/login/admin">Administrator Sign In</Link></>
-          )}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

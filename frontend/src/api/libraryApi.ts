@@ -7,15 +7,15 @@ export interface AuthResponse {
 }
 
 export const authApi = {
-  adminLogin: (email: string, password: string) =>
+  adminLogin: (username: string, password: string) =>
     apiRequest<AuthResponse>('/api/auth/admin/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ username, password }),
     }),
-  memberLogin: (email: string, password: string) =>
+  memberLogin: (username: string, password: string) =>
     apiRequest<AuthResponse>('/api/auth/member/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ username, password }),
     }),
   me: () => apiRequest<AuthResponse>('/api/auth/me'),
   logout: () => apiRequest<{ message: string }>('/api/auth/logout', { method: 'POST' }),
@@ -89,6 +89,10 @@ export const transactionApi = {
     apiRequest<BorrowTransaction>('/api/admin/transactions/issue', { method: 'POST', body: JSON.stringify(payload) }),
   returnBook: (id: number, payload: { returnDate?: string; remarks?: string }) =>
     apiRequest<BorrowTransaction>(`/api/admin/transactions/${id}/return`, { method: 'POST', body: JSON.stringify(payload) }),
+  memberBorrow: (bookId: number) =>
+    apiRequest<BorrowTransaction>('/api/member/transactions/issue', { method: 'POST', body: JSON.stringify({ bookId }) }),
+  memberReturn: (id: number) =>
+    apiRequest<BorrowTransaction>(`/api/member/transactions/${id}/return`, { method: 'POST', body: JSON.stringify({}) }),
 };
 
 export const notificationApi = {

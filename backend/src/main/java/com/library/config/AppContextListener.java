@@ -3,7 +3,6 @@ package com.library.config;
 import com.library.dao.UserDao;
 import com.library.model.User;
 import com.library.util.PasswordUtil;
-import com.library.util.ValidationUtil;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.SessionCookieConfig;
@@ -11,9 +10,12 @@ import jakarta.servlet.annotation.WebListener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+
 /**
- * Initializes the database pool, verifies connectivity, configures session cookie security,
- * and safely bootstraps the initial Admin account if none exists.
+ * Initializes the database pool, ensures backward-compatible username schema,
+ * and idempotently provisions the demo Librarian and Member accounts.
  */
 @WebListener
 public class AppContextListener implements ServletContextListener {
@@ -34,7 +36,8 @@ public class AppContextListener implements ServletContextListener {
                 return;
             }
             log.info("Database connection pool initialized and verified.");
-            bootstrapInitialAdmin();
+            ensureUsernameSchema();
+            provisionDemoAccounts();
         } catch (Exception ex) {
             log.error("Startup initialization error: {}", ex.getMessage());
         }
@@ -46,36 +49,52 @@ public class AppContextListener implements ServletContextListener {
         log.info("Database connection pool closed.");
     }
 
-    private void bootstrapInitialAdmin() {
+    private void ensureUsernameSchema() {
+        String alterSql = "ALTER TABLE users ADD COLUMN IF NOT EXISTS username VARCHAR(60)";
+        String indexSql = "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lower "
+                        + "ON users (LOWER(username)) WHERE username IS NOT NULL";
+        try (Connection conn = DatabaseConfig.getConnection()) {
+            try (PreparedStatement ps = conn.prepareStatement(alterSql)) {
+                ps.execute();
+            }
+            try (PreparedStatement ps = conn.prepareStatement(indexSql)) {
+                ps.execute();
+            }
+        } catch (Exception ex) {
+            log.warn("Username schema check note: {}", ex.getMessage());
+        }
+    }
+
+    private void provisionDemoAccounts() {
         UserDao userDao = new UserDao();
         try {
-            if (userDao.existsAnyAdmin()) {
-                return; // Bootstrap is locked once an Admin exists
+            if (userDao.findByUsername("admin").isEmpty()) {
+                User admin = new User();
+                admin.setUsername("admin");
+                admin.setFullName("Library Admin");
+                admin.setEmail("admin@library.local");
+                admin.setPasswordHash(PasswordUtil.hash("@123"));
+                admin.setRole("ADMIN");
+                admin.setStatus("ACTIVE");
+                userDao.createUser(admin);
+                log.info("Demo ADMIN account 'admin' provisioned.");
             }
 
-            String email = System.getenv("ADMIN_INIT_EMAIL");
-            String password = System.getenv("ADMIN_INIT_PASSWORD");
-            String name = System.getenv("ADMIN_INIT_NAME");
-
-            if (email == null || email.isBlank() || password == null || password.isBlank()) {
-                log.warn("No ADMIN account exists and ADMIN_INIT_EMAIL/ADMIN_INIT_PASSWORD are not set.");
-                return;
+            if (userDao.findByUsername("member").isEmpty()) {
+                User member = new User();
+                member.setUsername("member");
+                member.setFullName("Demo Member");
+                member.setEmail("member@library.local");
+                member.setPasswordHash(PasswordUtil.hash("@123"));
+                member.setRole("MEMBER");
+                member.setMembershipCode("LIB-DEMO-001");
+                member.setDepartment("Computer Science");
+                member.setStatus("ACTIVE");
+                userDao.createUser(member);
+                log.info("Demo MEMBER account 'member' provisioned.");
             }
-
-            String validEmail = ValidationUtil.requireValidEmail(email);
-            String validName = (name != null && !name.isBlank()) ? name.trim() : "Library Administrator";
-
-            User admin = new User();
-            admin.setFullName(validName);
-            admin.setEmail(validEmail);
-            admin.setPasswordHash(PasswordUtil.hash(password));
-            admin.setRole("ADMIN");
-            admin.setStatus("ACTIVE");
-
-            userDao.createUser(admin);
-            log.info("Initial ADMIN account bootstrapped for {}", validEmail);
         } catch (Exception ex) {
-            log.error("Initial admin bootstrap skipped or failed: {}", ex.getMessage());
+            log.error("Demo account provisioning skipped or failed: {}", ex.getMessage());
         }
     }
 }

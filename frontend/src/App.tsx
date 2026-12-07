@@ -12,6 +12,7 @@ import { AdminNotificationsPage } from './pages/admin/AdminNotificationsPage';
 import { AdminReportsPage } from './pages/admin/AdminReportsPage';
 import { MemberDashboardPage } from './pages/member/MemberDashboardPage';
 import { MemberCatalogPage } from './pages/member/MemberCatalogPage';
+import { MemberBorrowReturnPage } from './pages/member/MemberBorrowReturnPage';
 import { MemberBorrowingsPage } from './pages/member/MemberBorrowingsPage';
 import { MemberNotificationsPage } from './pages/member/MemberNotificationsPage';
 import { MemberProfilePage } from './pages/member/MemberProfilePage';
@@ -35,6 +36,7 @@ export default function App() {
 
             <Route path="/member/dashboard" element={<ProtectedRoute role="MEMBER"><MemberDashboardPage /></ProtectedRoute>} />
             <Route path="/member/catalog" element={<ProtectedRoute role="MEMBER"><MemberCatalogPage /></ProtectedRoute>} />
+            <Route path="/member/borrow-return" element={<ProtectedRoute role="MEMBER"><MemberBorrowReturnPage /></ProtectedRoute>} />
             <Route path="/member/borrowings" element={<ProtectedRoute role="MEMBER"><MemberBorrowingsPage /></ProtectedRoute>} />
             <Route path="/member/notifications" element={<ProtectedRoute role="MEMBER"><MemberNotificationsPage /></ProtectedRoute>} />
             <Route path="/member/profile" element={<ProtectedRoute role="MEMBER"><MemberProfilePage /></ProtectedRoute>} />

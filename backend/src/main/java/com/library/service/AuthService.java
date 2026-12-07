@@ -22,16 +22,16 @@ public class AuthService {
         this.userDao = userDao;
     }
 
-    public User login(String email, String password, String expectedRole) {
-        String validEmail = ValidationUtil.requireValidEmail(email);
+    public User login(String username, String password, String expectedRole) {
+        String validUsername = ValidationUtil.requireNonBlank(username, "Username").toLowerCase();
         String validPassword = ValidationUtil.requireNonBlank(password, "Password");
 
         try {
-            User user = userDao.findByEmail(validEmail)
-                    .orElseThrow(() -> new AppException(401, "Invalid email or password"));
+            User user = userDao.findByUsername(validUsername)
+                    .orElseThrow(() -> new AppException(401, "Invalid username or password"));
 
             if (!PasswordUtil.verify(validPassword, user.getPasswordHash())) {
-                throw new AppException(401, "Invalid email or password");
+                throw new AppException(401, "Invalid username or password");
             }
 
             if (!expectedRole.equals(user.getRole())) {

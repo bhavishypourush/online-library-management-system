@@ -4,6 +4,7 @@ export type TransactionStatus = 'ISSUED' | 'RETURNED' | 'OVERDUE';
 
 export interface User {
   id: number;
+  username?: string;
   fullName: string;
   email: string;
   role: Role;

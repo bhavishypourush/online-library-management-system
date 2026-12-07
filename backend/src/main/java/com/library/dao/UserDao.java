@@ -17,8 +17,23 @@ import java.util.Optional;
  */
 public class UserDao {
 
+    public Optional<User> findByUsername(String username) throws SQLException {
+        String sql = "SELECT id, username, full_name, email, password_hash, role, membership_code, phone, department, status, created_at, updated_at "
+                   + "FROM users WHERE LOWER(username) = LOWER(?)";
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, username);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapRow(rs));
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
     public Optional<User> findByEmail(String email) throws SQLException {
-        String sql = "SELECT id, full_name, email, password_hash, role, membership_code, phone, department, status, created_at, updated_at "
+        String sql = "SELECT id, username, full_name, email, password_hash, role, membership_code, phone, department, status, created_at, updated_at "
                    + "FROM users WHERE LOWER(email) = LOWER(?)";
         try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -33,7 +48,7 @@ public class UserDao {
     }
 
     public Optional<User> findById(long id) throws SQLException {
-        String sql = "SELECT id, full_name, email, password_hash, role, membership_code, phone, department, status, created_at, updated_at "
+        String sql = "SELECT id, username, full_name, email, password_hash, role, membership_code, phone, department, status, created_at, updated_at "
                    + "FROM users WHERE id = ?";
         try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -57,18 +72,19 @@ public class UserDao {
     }
 
     public User createUser(User user) throws SQLException {
-        String sql = "INSERT INTO users (full_name, email, password_hash, role, membership_code, phone, department, status) "
-                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at";
+        String sql = "INSERT INTO users (username, full_name, email, password_hash, role, membership_code, phone, department, status) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at, updated_at";
         try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, user.getFullName());
-            ps.setString(2, user.getEmail().toLowerCase());
-            ps.setString(3, user.getPasswordHash());
-            ps.setString(4, user.getRole());
-            ps.setString(5, user.getMembershipCode());
-            ps.setString(6, user.getPhone());
-            ps.setString(7, user.getDepartment());
-            ps.setString(8, user.getStatus() != null ? user.getStatus() : "ACTIVE");
+            ps.setString(1, user.getUsername() != null ? user.getUsername().toLowerCase() : null);
+            ps.setString(2, user.getFullName());
+            ps.setString(3, user.getEmail().toLowerCase());
+            ps.setString(4, user.getPasswordHash());
+            ps.setString(5, user.getRole());
+            ps.setString(6, user.getMembershipCode());
+            ps.setString(7, user.getPhone());
+            ps.setString(8, user.getDepartment());
+            ps.setString(9, user.getStatus() != null ? user.getStatus() : "ACTIVE");
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     user.setId(rs.getLong("id"));
@@ -84,7 +100,7 @@ public class UserDao {
 
     public List<User> findMembers(String query, String status, int limit, int offset) throws SQLException {
         StringBuilder sql = new StringBuilder(
-                "SELECT id, full_name, email, password_hash, role, membership_code, phone, department, status, created_at, updated_at "
+                "SELECT id, username, full_name, email, password_hash, role, membership_code, phone, department, status, created_at, updated_at "
               + "FROM users WHERE role = 'MEMBER'");
         List<Object> params = new ArrayList<>();
         if (query != null && !query.isBlank()) {
@@ -199,6 +215,7 @@ public class UserDao {
     private User mapRow(ResultSet rs) throws SQLException {
         User u = new User();
         u.setId(rs.getLong("id"));
+        u.setUsername(rs.getString("username"));
         u.setFullName(rs.getString("full_name"));
         u.setEmail(rs.getString("email"));
         u.setPasswordHash(rs.getString("password_hash"));

@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -7,30 +7,28 @@ interface NavItem {
   label: string;
 }
 
-const ADMIN_NAV: NavItem[] = [
-  { to: '/admin/dashboard', label: 'Dashboard' },
+const ADMIN_TABS: NavItem[] = [
   { to: '/admin/books', label: 'Books' },
   { to: '/admin/members', label: 'Members' },
-  { to: '/admin/transactions', label: 'Issue & Return' },
+  { to: '/admin/transactions', label: 'Transactions' },
   { to: '/admin/notifications', label: 'Notifications' },
-  { to: '/admin/reports', label: 'Reports' },
+  { to: '/admin/reports', label: 'Inventory Report' },
 ];
 
-const MEMBER_NAV: NavItem[] = [
-  { to: '/member/dashboard', label: 'Dashboard' },
-  { to: '/member/catalog', label: 'Browse Books' },
-  { to: '/member/borrowings', label: 'My Borrowings' },
-  { to: '/member/notifications', label: 'Notifications' },
+const MEMBER_TABS: NavItem[] = [
+  { to: '/member/catalog', label: 'Book Search' },
+  { to: '/member/borrow-return', label: 'Borrow / Return' },
+  { to: '/member/borrowings', label: 'Borrowing History' },
   { to: '/member/profile', label: 'Profile' },
+  { to: '/member/notifications', label: 'Notifications' },
 ];
 
 export function Layout({ title, children }: { title: string; children: ReactNode }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
 
   const isAdmin = user?.role === 'ADMIN';
-  const navItems = isAdmin ? ADMIN_NAV : MEMBER_NAV;
+  const tabs = isAdmin ? ADMIN_TABS : MEMBER_TABS;
 
   const handleLogout = async () => {
     await logout();
@@ -39,61 +37,41 @@ export function Layout({ title, children }: { title: string; children: ReactNode
 
   return (
     <div className="app-shell">
-      <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
-        <div className="sidebar-brand">
-          <div className="brand-mark">UL</div>
-          <div>
-            <div className="brand-title">University Library</div>
-            <div className={`portal-tag ${isAdmin ? 'tag-admin' : 'tag-member'}`}>
-              {isAdmin ? 'Admin Portal' : 'Member Portal'}
-            </div>
+      <header className="app-header">
+        <div>
+          <h1 className="header-title">Library Management System</h1>
+          <div className="header-subtitle">
+            {isAdmin
+              ? 'Librarian Dashboard • Manage your library with ease'
+              : 'Member Dashboard • Search, borrow and manage your library activity'}
           </div>
         </div>
-
-        <nav className="sidebar-nav" aria-label="Main navigation">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) => `nav-link ${isActive ? 'nav-link-active' : ''}`}
-              onClick={() => setMenuOpen(false)}
-            >
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className="sidebar-footer">
-          <div className="user-chip">
-            <div className="user-name">{user?.fullName}</div>
-            <div className="user-meta">{user?.email}</div>
-          </div>
-          <button type="button" className="btn btn-outline-light btn-full" onClick={handleLogout}>
+        <div className="header-right">
+          <span className="header-user">• {user?.fullName || (isAdmin ? 'Library Admin' : 'Member')}</span>
+          <button type="button" className="btn btn-outline-light btn-sm" onClick={handleLogout}>
             Sign Out
           </button>
         </div>
-      </aside>
+      </header>
 
-      {menuOpen && <div className="sidebar-overlay" onClick={() => setMenuOpen(false)} />}
-
-      <div className="main-area">
-        <header className="topbar">
-          <button
-            type="button"
-            className="menu-toggle"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle navigation"
+      <nav className="tabs-bar" aria-label="Portal navigation">
+        {tabs.map((tab) => (
+          <NavLink
+            key={tab.to}
+            to={tab.to}
+            className={({ isActive }) => `tab-link ${isActive ? 'tab-link-active' : ''}`}
           >
-            ☰
-          </button>
-          <h1 className="page-title">{title}</h1>
-          <div className="topbar-right">
-            <span className="badge badge-neutral">{user?.role}</span>
-          </div>
-        </header>
+            {tab.label}
+          </NavLink>
+        ))}
+      </nav>
 
-        <main className="content-area">{children}</main>
-      </div>
+      <main className="content-area">
+        <div className="workspace-inner">
+          <h2 style={{ fontSize: '1.3rem', marginBottom: '1rem', color: '#0f172a' }}>{title}</h2>
+          {children}
+        </div>
+      </main>
     </div>
   );
 }

@@ -42,16 +42,15 @@ public class AppContextListener implements ServletContextListener {
 
             LOGGER.info("Calling DatabaseConfig.verifyConnectivity()...");
             if (!DatabaseConfig.verifyConnectivity()) {
-                LOGGER.severe("DatabaseConfig.verifyConnectivity() returned false on startup.");
-                throw new IllegalStateException("Database connectivity check failed on startup.");
+                LOGGER.severe("DatabaseConfig.verifyConnectivity() returned false on startup. Skipping schema and demo account initialization.");
+                return;
             }
             LOGGER.info("DatabaseConfig.verifyConnectivity() succeeded.");
 
             ensureUsernameSchema();
             provisionDemoAccounts();
         } catch (Exception ex) {
-            LOGGER.log(Level.SEVERE, "Startup initialization failed", ex);
-            throw new IllegalStateException("Application startup failed: database initialization error", ex);
+            LOGGER.log(Level.SEVERE, "Startup database initialization failed; continuing Tomcat startup so /api/health remains available", ex);
         }
     }
 

@@ -249,17 +249,6 @@ The team collaborated on integration, testing, documentation, and final project 
 
 ---
 
-## N. Academic Evaluation Alignment (Java Web-Based Project)
-
-| Evaluation Category | Marks | How This Project Demonstrates It |
-|---|---:|---|
-| **Code Quality & Testing** | 10 | Modular Java 17 (`servlet` -> `service` -> `dao` -> `util`), `PreparedStatement`s, HikariCP, BCrypt, CSRF/RBAC filters, and 34 JUnit 5 tests |
-| **Teamwork & Collaboration** | 5 | Clear division of responsibilities across planning/design (Rudraksh Tomar), React UI (Aditya Singh), and Java backend/DB/deployment (Bhavishy Pourush) |
-| **Innovation / Extra Effort** | 2 | Live cloud deployment on Render + Supabase PostgreSQL, single-origin Dockerized Tomcat `ROOT.war`, CSV report export, and `/api/health` + `/api/ready` probes |
-| **Total** | **17** | |
-
----
-
-## O. Conclusion
+## N. Conclusion
 
 The **Online Library Management System** delivers a secure, responsive, and database-backed Java Web-Based solution for managing library catalogs, members, borrowing/return transactions, and reports, deployed and accessible online for academic evaluation.

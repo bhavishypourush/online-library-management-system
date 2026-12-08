@@ -15,12 +15,15 @@ import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Handles Admin/Member login, logout, and current session inspection.
  */
 @WebServlet("/api/auth/*")
 public class AuthServlet extends HttpServlet {
+    private static final Logger LOGGER = Logger.getLogger(AuthServlet.class.getName());
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private final AuthService authService = new AuthService();
 
@@ -45,6 +48,7 @@ public class AuthServlet extends HttpServlet {
         } catch (AppException ex) {
             JsonUtil.writeError(resp, ex.getStatusCode(), ex.getMessage());
         } catch (Exception ex) {
+            LOGGER.log(Level.SEVERE, "Unhandled error in AuthServlet.doPost for path=" + path, ex);
             JsonUtil.writeError(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Internal server error");
         }
     }
@@ -72,6 +76,7 @@ public class AuthServlet extends HttpServlet {
         } catch (AppException ex) {
             JsonUtil.writeError(resp, ex.getStatusCode(), ex.getMessage());
         } catch (Exception ex) {
+            LOGGER.log(Level.SEVERE, "Unhandled error in AuthServlet.doPost for path=" + path, ex);
             JsonUtil.writeError(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Internal server error");
         }
     }

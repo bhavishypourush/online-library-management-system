@@ -6,22 +6,22 @@ import com.library.util.PasswordUtil;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.SessionCookieConfig;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Initializes the database pool, ensures backward-compatible username schema,
  * and idempotently provisions the demo Librarian and Member accounts.
  */
 public class AppContextListener implements ServletContextListener {
-    private static final Logger log = LoggerFactory.getLogger(AppContextListener.class);
+    private static final Logger LOGGER = Logger.getLogger(AppContextListener.class.getName());
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
-        log.info("AppContextListener contextInitialized started");
+        LOGGER.info("AppContextListener contextInitialized started");
 
         SessionCookieConfig cookieConfig = sce.getServletContext().getSessionCookieConfig();
         if (cookieConfig != null) {
@@ -30,19 +30,21 @@ public class AppContextListener implements ServletContextListener {
         }
 
         try {
+            LOGGER.info("Calling DatabaseConfig.init()...");
             DatabaseConfig.init();
-            log.info("DatabaseConfig.init() completed successfully.");
+            LOGGER.info("DatabaseConfig.init() completed successfully.");
 
+            LOGGER.info("Calling DatabaseConfig.verifyConnectivity()...");
             if (!DatabaseConfig.verifyConnectivity()) {
-                log.error("DatabaseConfig.verifyConnectivity() returned false on startup.");
+                LOGGER.severe("DatabaseConfig.verifyConnectivity() returned false on startup.");
                 throw new IllegalStateException("Database connectivity check failed on startup.");
             }
-            log.info("DatabaseConfig.verifyConnectivity() succeeded.");
+            LOGGER.info("DatabaseConfig.verifyConnectivity() succeeded.");
 
             ensureUsernameSchema();
             provisionDemoAccounts();
         } catch (Exception ex) {
-            log.error("Startup initialization failed", ex);
+            LOGGER.log(Level.SEVERE, "Startup initialization failed", ex);
             throw new IllegalStateException("Application startup failed: database initialization error", ex);
         }
     }
@@ -50,7 +52,7 @@ public class AppContextListener implements ServletContextListener {
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
         DatabaseConfig.shutdown();
-        log.info("Database connection pool closed.");
+        LOGGER.info("Database connection pool closed.");
     }
 
     private void ensureUsernameSchema() {
@@ -65,7 +67,7 @@ public class AppContextListener implements ServletContextListener {
                 ps.execute();
             }
         } catch (Exception ex) {
-            log.warn("Username schema check note: {}", ex.getMessage());
+            LOGGER.log(Level.SEVERE, "Username schema check failed", ex);
         }
     }
 
@@ -81,7 +83,7 @@ public class AppContextListener implements ServletContextListener {
                 admin.setRole("ADMIN");
                 admin.setStatus("ACTIVE");
                 userDao.createUser(admin);
-                log.info("Demo ADMIN account 'admin' provisioned.");
+                LOGGER.info("Demo ADMIN account 'admin' provisioned.");
             }
 
             if (userDao.findByUsername("member").isEmpty()) {
@@ -95,10 +97,10 @@ public class AppContextListener implements ServletContextListener {
                 member.setDepartment("Computer Science");
                 member.setStatus("ACTIVE");
                 userDao.createUser(member);
-                log.info("Demo MEMBER account 'member' provisioned.");
+                LOGGER.info("Demo MEMBER account 'member' provisioned.");
             }
         } catch (Exception ex) {
-            log.error("Demo account provisioning skipped or failed: {}", ex.getMessage());
+            LOGGER.log(Level.SEVERE, "Demo account provisioning skipped or failed", ex);
         }
     }
 }

@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../api/client';
 import { Role } from '../types';
@@ -50,12 +50,25 @@ export function LoginPage({ role }: { role: Role }) {
   return (
     <div className="login-split">
       <section className="login-brand-panel">
-        <div className="login-eyebrow">LIBRARY</div>
-        <h1 className="login-brand-title">Library Management System</h1>
-        <p className="login-brand-desc">
-          Manage books, members, borrowing, and returns in one organized university library workspace.
-        </p>
-        <div className="login-tagline">Secure • Simple • Organized</div>
+        <div className="login-brand-inner">
+          <Link to="/" className="login-back-link">
+            ← Back to Home
+          </Link>
+          <div className="login-eyebrow">LIBRARY MANAGEMENT SYSTEM</div>
+          <h1 className="login-brand-title">
+            {isAdmin ? 'Librarian Administration Portal' : 'Member Self-Service Portal'}
+          </h1>
+          <p className="login-brand-desc">
+            {isAdmin
+              ? 'Manage the book catalog, register members, issue and return books, and review inventory reports.'
+              : 'Search the library catalog, borrow and return books, track due dates, and view notifications.'}
+          </p>
+          <ul className="login-highlights">
+            <li>Role-based session authentication</li>
+            <li>Real-time PostgreSQL inventory tracking</li>
+            <li>Secure • Simple • Organized</li>
+          </ul>
+        </div>
       </section>
 
       <section className="login-form-panel">
@@ -77,8 +90,8 @@ export function LoginPage({ role }: { role: Role }) {
             </button>
           </div>
 
-          <h2 style={{ fontSize: '1.35rem', marginBottom: '0.25rem' }}>Welcome back</h2>
-          <p style={{ color: '#64748b', fontSize: '0.88rem', marginBottom: '1.15rem' }}>
+          <h2 className="login-card-title">Welcome back</h2>
+          <p className="login-card-subtitle">
             {isAdmin
               ? 'Sign in to continue to the Librarian dashboard'
               : 'Sign in to continue to the Member dashboard'}
@@ -122,7 +135,7 @@ export function LoginPage({ role }: { role: Role }) {
               </div>
             </div>
 
-            <button type="submit" className="btn btn-primary btn-full" disabled={submitting}>
+            <button type="submit" className="btn btn-primary btn-full btn-lg" disabled={submitting}>
               {submitting ? 'Signing in...' : 'Sign In'}
             </button>
           </form>

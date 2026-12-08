@@ -5,6 +5,10 @@
          version="6.0">
     <display-name>Online Library Management System</display-name>
 
+    <listener>
+        <listener-class>com.library.config.AppContextListener</listener-class>
+    </listener>
+
     <session-config>
         <session-timeout>30</session-timeout>
         <cookie-config>

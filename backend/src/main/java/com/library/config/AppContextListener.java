@@ -26,7 +26,13 @@ public class AppContextListener implements ServletContextListener {
         SessionCookieConfig cookieConfig = sce.getServletContext().getSessionCookieConfig();
         if (cookieConfig != null) {
             cookieConfig.setHttpOnly(true);
-            cookieConfig.setAttribute("SameSite", "Lax");
+            String corsOrigins = System.getenv("CORS_ALLOWED_ORIGIN");
+            if (corsOrigins != null && !corsOrigins.isBlank()) {
+                cookieConfig.setSecure(true);
+                cookieConfig.setAttribute("SameSite", "None");
+            } else {
+                cookieConfig.setAttribute("SameSite", "Lax");
+            }
         }
 
         try {

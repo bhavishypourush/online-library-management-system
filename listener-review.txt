@@ -1,0 +1,66 @@
+﻿diff --git a/backend/src/main/java/com/library/config/AppContextListener.java b/backend/src/main/java/com/library/config/AppContextListener.java
+index 156f66c..4f8e11c 100644
+--- a/backend/src/main/java/com/library/config/AppContextListener.java
++++ b/backend/src/main/java/com/library/config/AppContextListener.java
+@@ -6,7 +6,6 @@ import com.library.util.PasswordUtil;
+ import jakarta.servlet.ServletContextEvent;
+ import jakarta.servlet.ServletContextListener;
+ import jakarta.servlet.SessionCookieConfig;
+-import jakarta.servlet.annotation.WebListener;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -17,12 +16,13 @@ import java.sql.PreparedStatement;
+  * Initializes the database pool, ensures backward-compatible username schema,
+  * and idempotently provisions the demo Librarian and Member accounts.
+  */
+-@WebListener
+ public class AppContextListener implements ServletContextListener {
+     private static final Logger log = LoggerFactory.getLogger(AppContextListener.class);
+ 
+     @Override
+     public void contextInitialized(ServletContextEvent sce) {
++        log.info("AppContextListener contextInitialized started");
++
+         SessionCookieConfig cookieConfig = sce.getServletContext().getSessionCookieConfig();
+         if (cookieConfig != null) {
+             cookieConfig.setHttpOnly(true);
+@@ -31,15 +31,19 @@ public class AppContextListener implements ServletContextListener {
+ 
+         try {
+             DatabaseConfig.init();
++            log.info("DatabaseConfig.init() completed successfully.");
++
+             if (!DatabaseConfig.verifyConnectivity()) {
+-                log.error("Database connectivity check failed on startup.");
+-                return;
++                log.error("DatabaseConfig.verifyConnectivity() returned false on startup.");
++                throw new IllegalStateException("Database connectivity check failed on startup.");
+             }
+-            log.info("Database connection pool initialized and verified.");
++            log.info("DatabaseConfig.verifyConnectivity() succeeded.");
++
+             ensureUsernameSchema();
+             provisionDemoAccounts();
+         } catch (Exception ex) {
+-            log.error("Startup initialization error: {}", ex.getMessage());
++            log.error("Startup initialization failed", ex);
++            throw new IllegalStateException("Application startup failed: database initialization error", ex);
+         }
+     }
+ 
+diff --git a/backend/src/main/webapp/WEB-INF/web.xml b/backend/src/main/webapp/WEB-INF/web.xml
+index 73f9208..3616706 100644
+--- a/backend/src/main/webapp/WEB-INF/web.xml
++++ b/backend/src/main/webapp/WEB-INF/web.xml
+@@ -5,6 +5,10 @@
+          version="6.0">
+     <display-name>Online Library Management System</display-name>
+ 
++    <listener>
++        <listener-class>com.library.config.AppContextListener</listener-class>
++    </listener>
++
+     <session-config>
+         <session-timeout>30</session-timeout>
+         <cookie-config>

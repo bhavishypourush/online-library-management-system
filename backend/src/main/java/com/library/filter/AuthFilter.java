@@ -38,6 +38,12 @@ public class AuthFilter implements Filter {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse resp = (HttpServletResponse) response;
 
+        // Allow CORS preflight requests without authentication.
+        if ("OPTIONS".equalsIgnoreCase(req.getMethod())) {
+            chain.doFilter(request, response);
+            return;
+        }
+
         String path = extractApiPath(req);
         if (PUBLIC_PATHS.contains(path)) {
             chain.doFilter(request, response);
